@@ -1,7 +1,7 @@
 /* SarxAI instellingen. Hier staan GEEN geheimen: de Groq-key staat veilig in Supabase Secrets (GROQ_API_KEY). */
 window.SARX_CONFIG={
   supabaseUrl:'https://jzwglrsghjpnqloyyaos.supabase.co',
-  supabaseKey:'sb_publishable_r-AXKV-CEL2JjO8CdFc8jQ_bp0oL10I',   // publieke sleutel, mag in de app staan
+  supabaseKey:'sb_publishable_4-reo7WOTG0w4yJz4I5QUw_gRTzdNbv',
   chatFunction:'sarxai-chat',
   pushFunction:'sarxai-push',
   // Publieke VAPID-sleutel voor echte meldingen (maak je met tools/maak-vapid-sleutels.html, zie README)
