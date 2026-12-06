@@ -569,15 +569,29 @@ function reminderLabel(r){
   if(t.kitId){const k=s.kits.find(x=>x.id===t.kitId);return k?`${METHOD[k.kind]||'Kit'} ${k.title}`:r.name}
   return 'Set '+s.name;
 }
-// Elke melding is een echte systeemmelding (zoals WhatsApp). Alleen als meldingen niet zijn toegestaan, komt er een popup in de app.
-async function notify(msg,o={}){
-  const title=o.title||'SarxAI';
-  if('Notification'in window&&Notification.permission==='granted'){
-    try{const reg=await navigator.serviceWorker?.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,{body:msg,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:o.tag||('sarx-'+Date.now()),vibrate:[120,70,120]});return}}catch{}
-    try{new Notification(title,{body:msg,icon:'icons/icon-192.png'});return}catch{}
-  }
-  popup({title,msg,icon:'bellon',...o});
+// Meldingen: staat de app open, dan komt er bovenin een popup (zoals een WhatsApp-melding). Is de app dicht, dan komt er een systeemmelding.
+const seenMsgs=new Map();
+function seenRecently(key){const n=Date.now();for(const[k,t]of seenMsgs)if(n-t>90000)seenMsgs.delete(k);if(seenMsgs.has(key))return true;seenMsgs.set(key,n);return false}
+const noteOpts=(msg,tag)=>({body:msg,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag,renotify:true,requireInteraction:true,silent:false,vibrate:[250,120,250,120,250],timestamp:Date.now(),data:{url:'./'}});
+async function systemNotify(title,msg,tag){
+  if(!('Notification'in window)||Notification.permission!=='granted')return false;
+  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,noteOpts(msg,tag));return true}}catch{}
+  try{new Notification(title,{body:msg,icon:'icons/icon-192.png',tag});return true}catch{}
+  return false;
 }
+function popupOnce(title,msg,o={}){
+  if(seenRecently(title+'|'+msg))return;
+  popup({icon:'bellon',...o,title,msg});
+}
+async function notify(msg,o={}){
+  const title=o.title||'SarxAI',tag=o.tag||('sarx-'+Date.now());
+  if(document.visibilityState==='visible'){popupOnce(title,msg,o);return}   // app open: popup bovenin
+  if(pushActive)return;                                                      // app dicht: de server stuurt de systeemmelding
+  if(await systemNotify(title,msg,tag))return;
+  popup({icon:'bellon',...o,title,msg});                                     // geen toestemming: popup zodra de app opent
+}
+// De service worker stuurt een bericht als er een pushmelding binnenkomt terwijl de app open is
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='push')popupOnce(d.title||'SarxAI',d.body||'',{tag:d.tag})});
 async function enableNotifications(){
   if(!('Notification'in window)){toast('Dit toestel ondersteunt geen meldingen');return false}
   try{if(Notification.permission==='default')await Notification.requestPermission()}catch{}
@@ -696,7 +710,7 @@ function planTick(){
     for(const x of planFlat(kit)){
       if(x.at<=now&&now-x.at<4*36e5&&!r.fired[x.key]){
         r.fired[x.key]=1;changed=true;
-        if(!pushActive&&!(kit.done&&kit.done[x.key]))notify(planMsg(x),{title:'Planning: '+kit.title,tag:'plan-'+x.key});
+        if(!(kit.done&&kit.done[x.key]))notify(planMsg(x),{title:'Planning: '+kit.title,tag:'plan-'+x.key});
       }
     }
   }
@@ -711,7 +725,7 @@ function schedule(r){
     const x=reminders.find(y=>y.id===r.id);if(!x||!x.enabled)return;
     const msg=reminderMsg(x);
     if(msg===null){reminders=reminders.filter(y=>y.id!==x.id);save();return}   // Set/Kit bestaat niet meer
-    if(!pushActive)notify(msg,{tag:'rem-'+x.id});
+    notify(msg,{tag:'rem-'+x.id});
     schedule(x);
   },ms)};
   if(r.kind==='time'){
@@ -723,15 +737,57 @@ function targetName(t){
   if(t.kitId){const k=s.kits.find(x=>x.id===t.kitId);return k?`${METHOD[k.kind]||'Kit'} ${k.title}`:''}
   return 'Set '+s.name;
 }
+/* ===== Tijd kiezen met scrollwielen: uren 00-23 links, minuten 00-59 rechts (draaien rond) ===== */
+const TP_ITEM=44,TP_COPIES=7,tpPad=n=>String(n).padStart(2,'0');
+(function(){const st=document.createElement('style');st.textContent=`
+.time-row{display:flex;align-items:center;gap:8px;margin:10px 0}
+.tp{position:relative;flex:1;height:220px;display:flex;justify-content:center;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tp-band{position:absolute;left:10px;right:10px;top:88px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);pointer-events:none}
+.tp-col{position:relative;z-index:1;width:96px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.tp-col::-webkit-scrollbar{display:none}
+.tp-i{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:22px;font-variant-numeric:tabular-nums;color:var(--muted);user-select:none;-webkit-user-select:none;cursor:pointer}
+.tp-i.sel{color:var(--text);font-weight:700}
+.tp-sep{position:relative;z-index:1;font-size:26px;font-weight:700;color:var(--text);padding-bottom:3px}
+`;document.head.append(st)})();
+function timeRow(t,removable){
+  const ok=/^\d{2}:\d{2}$/.test(t||'');const [h,m]=(ok?t:'18:00').split(':').map(Number);
+  return `<div class="time-row"><div class="tp" data-h="${h}" data-m="${m}"><div class="tp-band"></div><div class="tp-col" data-k="h" aria-label="Uur"></div><span class="tp-sep">:</span><div class="tp-col" data-k="m" aria-label="Minuten"></div></div><input class="reminder-time" type="hidden" value="${tpPad(h)}:${tpPad(m)}">${removable?`<button class="icon-btn remove-time" type="button" aria-label="Verwijder tijd">${I('x')}</button>`:''}</div>`;
+}
+function initWheels(root){
+  $$('.tp',root).forEach(tp=>{
+    $$('.tp-col',tp).forEach(col=>{
+      const k=col.dataset.k,len=k==='h'?24:60;
+      if(!col.dataset.built){
+        col.dataset.built='1';
+        let html='';for(let c=0;c<TP_COPIES;c++)for(let v=0;v<len;v++)html+=`<div class="tp-i">${tpPad(v)}</div>`;
+        col.innerHTML=html;
+        let t=0,sel=-1;
+        const mark=()=>{const i=Math.max(0,Math.min(col.children.length-1,Math.round(col.scrollTop/TP_ITEM)));if(i===sel)return;if(col.children[sel])col.children[sel].classList.remove('sel');sel=i;col.children[i].classList.add('sel')};
+        const commit=()=>{
+          const idx=Math.round(col.scrollTop/TP_ITEM),v=((idx%len)+len)%len;
+          if(idx<len||idx>=(TP_COPIES-1)*len){col.style.scrollSnapType='none';col.scrollTop=(3*len+v)*TP_ITEM;requestAnimationFrame(()=>{col.style.scrollSnapType='';mark()})}
+          tp.dataset[k]=v;
+          const inp=tp.parentElement&&$('.reminder-time',tp.parentElement);
+          if(inp)inp.value=tpPad(tp.dataset.h)+':'+tpPad(tp.dataset.m);
+        };
+        col.addEventListener('scroll',()=>{mark();clearTimeout(t);t=setTimeout(commit,120)},{passive:true});
+        col.addEventListener('click',e=>{const el=e.target.closest('.tp-i');if(el)col.scrollTo({top:[...col.children].indexOf(el)*TP_ITEM,behavior:'smooth'})});
+        col._mark=mark;
+      }
+      col.scrollTop=(3*len+(+tp.dataset[k]||0))*TP_ITEM;
+      col._mark&&col._mark();
+    });
+  });
+}
 function openReminder(r,newTarget){
   const target=r?.target||newTarget||null;
   let kind=r?.kind||'time';const oldTimes=reminderTimes(r||{time:'18:00'});
-  const rows=oldTimes.map((t,i)=>`<div class="row time-row" style="margin:8px 0;gap:8px"><input class="field reminder-time" type="text" inputmode="numeric" maxlength="5" placeholder="UU:MM" aria-label="Tijd ${i+1}" value="${esc(t)}">${i?`<button class="icon-btn remove-time" type="button" aria-label="Verwijder tijd">${I('x')}</button>`:''}</div>`).join('');
+  const rows=oldTimes.map((t,i)=>timeRow(t,i>0)).join('');
   const nameField=target?`<p class="muted" style="margin-bottom:6px">Voor: <b>${esc(targetName(target)||r?.name||'')}</b></p>`:`<label class="lbl" style="margin-top:0" for="rname">Naam</label><input id="rname" class="field" value="${esc(r?.name||'')}" placeholder="Bijvoorbeeld: Biologie oefenen">`;
-  modal(`<h3>${r?'Reminder bewerken':'Nieuwe reminder'}</h3>${nameField}<label class="lbl">Methode</label><div class="seg"><button id="kTime">Vaste tijd per dag</button><button id="kInt">Elke zoveel tijd</button></div><div id="timeF" style="margin-top:12px"><div id="timeFields">${rows}</div><button class="btn btn-ghost btn-sm" type="button" id="extraTime">Extra tijd</button><p class="muted small" style="margin-top:7px">Vul een tijd in als UU:MM (00:00 t/m 23:59).</p></div><div id="intF" class="hidden row" style="margin-top:12px"><input id="rh" class="field" type="number" min="0" max="24" placeholder="Uur" value="${r?.hours||0}"><input id="rm" class="field" type="number" min="0" max="59" placeholder="Min" value="${r?.minutes||30}"><input id="rs" class="field" type="number" min="0" max="59" placeholder="Sec" value="${r?.seconds||0}"></div><button class="btn btn-primary btn-lg" id="rSave" style="margin-top:18px">Opslaan</button>`,()=>{
-    const setKind=k=>{kind=k;$('#timeF').classList.toggle('hidden',k!=='time');$('#intF').classList.toggle('hidden',k!=='interval');$('#kTime').classList.toggle('on',k==='time');$('#kInt').classList.toggle('on',k==='interval')};
+  modal(`<h3>${r?'Reminder bewerken':'Nieuwe reminder'}</h3>${nameField}<label class="lbl">Methode</label><div class="seg"><button id="kTime">Vaste tijd per dag</button><button id="kInt">Elke zoveel tijd</button></div><div id="timeF" style="margin-top:12px"><div id="timeFields">${rows}</div><button class="btn btn-ghost btn-sm" type="button" id="extraTime">Extra tijd</button><p class="muted small" style="margin-top:7px">Scroll links de uren (00-23) en rechts de minuten (00-59).</p></div><div id="intF" class="hidden row" style="margin-top:12px"><input id="rh" class="field" type="number" min="0" max="24" placeholder="Uur" value="${r?.hours||0}"><input id="rm" class="field" type="number" min="0" max="59" placeholder="Min" value="${r?.minutes||30}"><input id="rs" class="field" type="number" min="0" max="59" placeholder="Sec" value="${r?.seconds||0}"></div><button class="btn btn-primary btn-lg" id="rSave" style="margin-top:18px">Opslaan</button>`,()=>{
+    const setKind=k=>{kind=k;$('#timeF').classList.toggle('hidden',k!=='time');$('#intF').classList.toggle('hidden',k!=='interval');$('#kTime').classList.toggle('on',k==='time');$('#kInt').classList.toggle('on',k==='interval');if(k==='time')initWheels($('#timeFields'))};
     $('#kTime').onclick=()=>setKind('time');$('#kInt').onclick=()=>setKind('interval');setKind(kind);
-    $('#extraTime').onclick=()=>$('#timeFields').insertAdjacentHTML('beforeend',`<div class="row time-row" style="margin:8px 0;gap:8px"><input class="field reminder-time" type="text" inputmode="numeric" maxlength="5" placeholder="UU:MM" aria-label="Extra tijd" value=""><button class="icon-btn remove-time" type="button" aria-label="Verwijder tijd">${I('x')}</button></div>`);
+    $('#extraTime').onclick=()=>{$('#timeFields').insertAdjacentHTML('beforeend',timeRow('12:00',true));initWheels($('#timeFields'))};
     $('#timeFields').onclick=e=>{const b=e.target.closest('.remove-time');if(b)b.closest('.time-row').remove()};
     $('#rSave').onclick=()=>{
       const entered=$$('.reminder-time').map(x=>x.value.trim());const valid=entered.length>0&&entered.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t));
