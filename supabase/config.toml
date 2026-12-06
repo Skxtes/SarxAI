@@ -1,0 +1,7 @@
+# Alleen nodig als je de Supabase CLI gebruikt (supabase functions deploy). Via het dashboard stel je dit met de hand in.
+# De app gebruikt de nieuwe publishable key (geen JWT), daarom moet JWT-controle uit staan.
+[functions.sarxai-chat]
+verify_jwt = false
+
+[functions.sarxai-push]
+verify_jwt = false

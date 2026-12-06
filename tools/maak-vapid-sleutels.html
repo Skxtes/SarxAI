@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SarxAI sleutels voor meldingen</title>
+<style>
+body{margin:0;background:#0f1626;color:#f3f5ff;font:16px/1.55 system-ui,sans-serif;padding:20px}
+main{max-width:640px;margin:0 auto}h1{font-size:22px}
+.box{background:#1a2540;border:1px solid #2c3a5c;border-radius:16px;padding:16px;margin:14px 0;word-break:break-all}
+.lab{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#bcaaff;margin-bottom:6px}
+code{display:block;background:#0b1120;border-radius:10px;padding:10px;font-size:13px;user-select:all}
+button{background:linear-gradient(120deg,#8b6cf6,#5b74f2);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:650;margin-top:8px;cursor:pointer}
+.warn{color:#ffd98a}.muted{color:#9fabc6;font-size:14px}
+</style></head><body><main>
+<h1>Sleutels voor echte meldingen</h1>
+<p class="muted">Deze pagina maakt in je eigen browser een uniek sleutelpaar. Er wordt niets verstuurd. Zet de geheime sleutel alleen in Supabase Secrets, nooit in de app of op GitHub.</p>
+<button id="go">Maak mijn sleutels</button>
+<div id="out" hidden>
+  <div class="box"><div class="lab">1. VAPID_PUBLIC_KEY (openbaar)</div><code id="pub"></code><button data-c="pub">Kopieer</button>
+    <p class="muted">Deze plak je op 2 plekken: in Supabase Secrets en in <b>config.js</b> bij <b>vapidPublicKey</b>.</p></div>
+  <div class="box"><div class="lab">2. VAPID_PRIVATE_KEY (GEHEIM)</div><code id="priv"></code><button data-c="priv">Kopieer</button>
+    <p class="warn">Alleen in Supabase Secrets zetten. Deel deze nooit.</p></div>
+  <div class="box"><div class="lab">3. VAPID_SUBJECT</div><code id="sub">mailto:jouw-emailadres@voorbeeld.nl</code>
+    <p class="muted">Vervang door je eigen e-mailadres (met mailto: ervoor).</p></div>
+</div>
+<script>
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+document.getElementById('go').onclick=async()=>{
+  const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const pub=await crypto.subtle.exportKey('raw',k.publicKey),jwk=await crypto.subtle.exportKey('jwk',k.privateKey);
+  document.getElementById('pub').textContent=b64(pub);document.getElementById('priv').textContent=jwk.d;
+  document.getElementById('out').hidden=false;document.getElementById('go').textContent='Maak nieuwe sleutels (oude werken dan niet meer)';
+};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const t=document.getElementById(b.dataset.c).textContent;try{await navigator.clipboard.writeText(t);b.textContent='Gekopieerd'}catch{}});
+</script></main></body></html>
