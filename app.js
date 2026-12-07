@@ -12,10 +12,10 @@ const CFG={
 const F='```';
 const fullDate=(d=new Date())=>new Intl.DateTimeFormat('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
 function systemPrompt(){return[
-`WEB EN AFBEELDINGEN: vraagt de leerling om een webpagina, spel, animatie, diagram, grafiek of afbeelding, geef dan één compleet zelfstandig HTML-bestand (inline CSS en JS, geen externe bestanden) in een markdown-codeblok met taal html, of een afbeelding als svg in een codeblok met taal svg. De app toont het direct in de chat. Gebruik dit alleen als erom gevraagd wordt of als het echt helpt bij het leren.\n\nJe bent SarxAI, een persoonlijke AI-studieassistent in de gelijknamige app, die leerlingen voorbereidt op echte schooltoetsen. Antwoord in de taal van de gebruiker (meestal Nederlands). Gebruik in je eigen tekst geen emoji's. Vandaag is ${fullDate()} (${todayIso()}).`,
+`WEB EN AFBEELDINGEN: vraagt de leerling om een webpagina, spel, animatie, diagram, grafiek of afbeelding, geef dan één compleet zelfstandig HTML-bestand (inline CSS en JS, geen externe bestanden) in een markdown-codeblok met taal html, of een afbeelding als svg in een codeblok met taal svg. De app toont het direct in de chat. Gebruik dit alleen als erom gevraagd wordt of als het echt helpt bij het leren.\n\nJe bent SarxAI, een persoonlijke AI-studieassistent in de gelijknamige app, die leerlingen voorbereidt op echte schooltoetsen. Antwoord in de taal van de gebruiker (meestal Nederlands). Gebruik in je eigen tekst geen emoji's. Vandaag is ${fullDate()} (${todayIso()}). Het is nu ${nowHm()}.`,
 ``,
 `## Bronmateriaal`,
-`Bijlagen (foto's, PDF's en TXT-bestanden) kun je lezen: hun inhoud staat in het gesprek, ook in latere berichten. Vraag dus nooit om een bestand opnieuw. Gebruik alle beschikbare inhoud, ook tabellen, schema's, formules en afkortingen. Het lesmateriaal is je belangrijkste bron: neem alle belangrijke begrippen, afkortingen en formules mee. Verzin geen leerstof die niet bij het materiaal hoort. Is aanvullende basiskennis nodig, gebruik dan alleen kennis die klopt en bij het niveau past. Een rooster of toetsoverzicht is geen leerstof: gebruik daaruit alleen vak, hoofdstukken, paragrafen en toetsdata (bij Planning is dit juist de hoofdbron).`,
+`Bijlagen (foto's, PDF's en TXT-bestanden) kun je lezen: hun inhoud staat in het gesprek, ook in latere berichten. Vraag dus nooit om een bestand opnieuw. Gebruik alle beschikbare inhoud, ook tabellen, schema's, formules en afkortingen. Het lesmateriaal is je belangrijkste bron: neem alle belangrijke begrippen, afkortingen en formules mee. Verzin geen leerstof die niet bij het materiaal hoort. Is aanvullende basiskennis nodig, gebruik dan alleen kennis die klopt en bij het niveau past. Een rooster of toetsoverzicht is geen leerstof: gebruik daaruit alleen vak, hoofdstukken, paragrafen en toetsdata (bij Planning is dit juist de hoofdbron). Staat er een blok "TOETSAGENDA" in het gesprek, dan is dat het rooster al correct voor je uitgelezen: gebruik die data en tijden letterlijk.`,
 ``,
 `## Schoolniveau`,
 `Bepaal het niveau (VMBO, HAVO of VWO) en het leerjaar uit het bericht, het vak of het materiaal en toets op dat niveau. VMBO: duidelijke, concrete vragen. HAVO: begrippen, toepassing, inzicht en redeneren. VWO: meer verdieping en complexere situaties. Is het niveau nergens te vinden, kies dan een gemiddeld HAVO-onderbouwniveau.`,
@@ -55,9 +55,10 @@ F,
 `<h2>1. Wat is fotosynthese?</h2><p>Planten maken met <mark>lichtenergie</mark> glucose uit CO₂ en H₂O.</p>`,
 F,
 `Planning: lever één "sarx"-codeblok met kind "plan": een agenda vanaf vandaag tot en met de laatste toets. "date" is altijd JJJJ-MM-DD (let op het jaar, vandaag staat hierboven), "time" is 24-uurs UU:MM, "method" is exact een van: Samenvatting, Flashcards, Oefentoets, Quiz, Overhoren, Herhalen, Toets. "subject" is het vak en "what" bevat altijd hoofdstuk en/of paragraaf (volgens het toetsoverzicht of het lesmateriaal). Plan elk vak en elke paragraaf in: eerst leren met Samenvatting of Flashcards, daarna Quiz of Overhoren, later een Oefentoets, in de laatste dagen Herhalen. Vakken die eerder getoetst worden bereid je eerder voor. Doordeweeks maximaal 2 momenten per dag (tussen 15:30 en 20:00), in het weekend maximaal 3 (tussen 10:00 en 17:00), 20 tot 45 minuten per moment, en houd de dag voor een toets licht. Zet de echte toetsen zelf ook in de planning met method "Toets", de echte datum en tijd en in "what" het toetsonderwerp. Noemt de leerling een vakantie of drukke dag, plan dan niet op die dag. Laat dagen zonder momenten weg, blijf onder de 90 momenten in totaal en houd "what" en "note" kort zodat het antwoord niet wordt afgekapt.`,
+`TOETSAGENDA en tijd: staat er een blok "TOETSAGENDA" in het gesprek, dan zijn die datums en tijden exact en leidend. Zet elke toets precies op zijn eigen datum en tijd (method "Toets"), nooit op een andere dag en nooit alle toetsen op dezelfde dag. Lees je zelf een rooster uit een afbeelding, lees dan kolom voor kolom: elke kolom is een datum en elke rij een tijdstip. Plan niets in het verleden: het huidige tijdstip staat bovenaan, vandaag mag je alleen momenten na dat tijdstip plannen. Plan voor een vak nooit nog leren, oefenen of herhalen vanaf het begin van de toets van dat vak, en laat een toets die al geweest is (datum en tijd voorbij) helemaal weg. Zegt de leerling dat een toets vandaag, morgen of op een bepaalde dag en tijd is (bijvoorbeeld "ik heb Frans vandaag om 14.30"), zet die toets dan precies daar en schrap alle leermomenten van dat vak daarna. Vraagt de leerling om de planning aan te passen of te verplaatsen, of verandert er iets (toets verplaatst, ziek, geen tijd), lever dan opnieuw de COMPLETE planning (alle dagen, niet alleen de wijziging) als een sarx-codeblok en laat alles wat niet verandert gelijk.`,
 ``,
 `## Gewoon chatten`,
-`Reageer op elk bericht dat geen duidelijke vraag om nieuw leermateriaal is gewoon natuurlijk en inhoudelijk in gewone tekst: beantwoord de vraag, leg uit, bespreek en beoordeel wat de leerling echt typte. Gebruik dan GEEN codeblok en maak GEEN nieuw leermateriaal, ook niet als de gekozen leermethode flashcards, toets of quiz is. Eerder gemaakt materiaal staat in het gesprek als "[Eerder gemaakt: ...]": je mag er vragen over beantwoorden, maar je plakt het nooit opnieuw. Gebruik geen vaste commando's of vaste zinnen; reageer op wat er werkelijk gevraagd wordt. Kun je een bijlage echt niet lezen, zeg dat dan kort.`,
+`Reageer op elk bericht dat geen duidelijke vraag om nieuw leermateriaal is gewoon natuurlijk en inhoudelijk in gewone tekst: beantwoord de vraag, leg uit, bespreek en beoordeel wat de leerling echt typte. Gebruik dan GEEN codeblok en maak GEEN nieuw leermateriaal, ook niet als de gekozen leermethode flashcards, toets of quiz is. Eerder gemaakt materiaal staat in het gesprek als "[Eerder gemaakt: ...]": je mag er vragen over beantwoorden, maar je plakt het nooit opnieuw. Gebruik geen vaste commando's of vaste zinnen; reageer op wat er werkelijk gevraagd wordt. Uitzondering: vraagt de leerling om de planning aan te passen, of meldt hij een nieuwe of verplaatste toets, dan lever je wel de complete nieuwe planning in een sarx-codeblok. Kun je een bijlage echt niet lezen, zeg dat dan kort.`,
 ``,
 `## Alles over de app SarxAI (beantwoord vragen hierover correct en praktisch)`,
 `- Home: vul een vak in, voeg foto's, PDF of TXT toe, kies een leermethode (Flashcards, Oefentoets, Overhoren, Live quiz, Samenvatting, Planning), typ je opdracht en tik op "Maak mijn Chat". Bovenaan Home staat een widget met je planning van vandaag, de volgende toets en je voortgang.`,
@@ -75,7 +76,7 @@ const DIRECT={
   Overhoren:'Begin direct met overhoren in de chat: stel de eerste vraag en wacht op mijn antwoord.',
   Quiz:'Maak direct een live quiz (kind "quiz") van de leerstof, met afkortingen, begrippen en inzicht.',
   Samenvatting:'Maak direct een volledige, goed gestructureerde samenvatting als HTML in een sarxhtml-codeblok, met hoofdstukken, tussenkopjes, gemarkeerde begrippen, tabellen waar handig en een apart overzicht van afkortingen en formules. Verzin geen informatie die niet in het materiaal staat.',
-  Planning:'Maak direct een studieplanning (kind "plan") vanaf vandaag tot en met de laatste toets. Gebruik het toetsoverzicht of de bijlagen voor vakken, hoofdstukken, paragrafen en toetsdata en verdeel de leermethodes van de app (Samenvatting, Flashcards, Quiz, Overhoren, Oefentoets, Herhalen) slim over de dagen.'
+  Planning:'Maak direct een studieplanning (kind "plan") vanaf vandaag tot en met de laatste toets. Gebruik het toetsoverzicht of de bijlagen voor vakken, hoofdstukken, paragrafen en toetsdata en verdeel de leermethodes van de app (Samenvatting, Flashcards, Quiz, Overhoren, Oefentoets, Herhalen) slim over de dagen. Elke toets staat op zijn eigen datum en tijd uit het TOETSAGENDA-blok of het rooster; plan niets in het verleden en niets voor een vak na de toets van dat vak.'
 };
 const DEFTXT={Flashcards:'Maak flashcards van mijn leerstof.',Oefentoets:'Maak een oefentoets van mijn leerstof.',Overhoren:'Hoor me over de stof over.',Quiz:'Maak een live quiz van mijn leerstof.',Samenvatting:'Maak een samenvatting van mijn leerstof.',Planning:'Maak een planning voor mijn toetsen.'};
 const MODE_ICON={Flashcards:'cards',Oefentoets:'test',Overhoren:'ask',Quiz:'quiz',Samenvatting:'summary',Planning:'calendar'};
@@ -85,9 +86,10 @@ const MATERIAL_MODES=['Flashcards','Oefentoets','Quiz','Planning'];
 const dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('sarxai',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('img')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
 const tx=(s,mode,fn)=>dbp.then(db=>new Promise((ok,no)=>{const t=db.transaction(s,mode),rq=fn(t.objectStore(s));t.oncomplete=()=>ok(rq&&rq.result);t.onerror=()=>no(t.error)}));
 const imgCache=new Map(),xCache=new Map();
-const putImg=(id,o)=>{imgCache.set(id,o.url);if(o.text||(o.pages&&o.pages.length))xCache.set(id,{text:o.text||'',pages:o.pages||[]});return tx('img','readwrite',s=>s.put(o,id)).catch(()=>{})};
+const PDFV=2;   // versie van de PDF-uitlezing (v2 = toetsagenda op positie)
+const putImg=(id,o)=>{imgCache.set(id,o.url);if(o.text||(o.pages&&o.pages.length))xCache.set(id,{text:o.text||'',pages:o.pages||[],tests:o.tests||[],v:o.v||0});return tx('img','readwrite',s=>s.put(o,id)).catch(()=>{})};
 const delImg=id=>{imgCache.delete(id);return tx('img','readwrite',s=>s.delete(id)).catch(()=>{})};
-const loadImg=async id=>{if(imgCache.has(id))return;try{const o=await tx('img','readonly',s=>s.get(id));if(o){imgCache.set(id,o.url);if(o.text||(o.pages&&o.pages.length))xCache.set(id,{text:o.text||'',pages:o.pages||[]})}}catch{}};
+const loadImg=async id=>{if(imgCache.has(id))return;try{const o=await tx('img','readonly',s=>s.get(id));if(o){imgCache.set(id,o.url);if(o.text||(o.pages&&o.pages.length))xCache.set(id,{text:o.text||'',pages:o.pages||[],tests:o.tests||[],v:o.v||0})}}catch{}};
 
 let chats=[],sets=[],reminders=[],current=null,mode='Flashcards',homeFiles=[],chatFiles=[],replyTo=null,saveT=0;
 const saveNow=()=>tx('kv','readwrite',s=>s.put({chats,sets,reminders},'state')).catch(()=>{});
@@ -157,9 +159,12 @@ async function extractPdf(file){
   const lib=await pdfjs();const data=new Uint8Array(await file.arrayBuffer());
   const doc=await lib.getDocument({data}).promise;
   try{
-    const n=Math.min(doc.numPages,100);let text='',chars=0;
-    for(let p=1;p<=n;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();const t=itemsToText(tc.items);chars+=t.replace(/\s/g,'').length;text+=`\n[pagina ${p}]\n`+t}
-    if(chars>=120)return{text:text.trim(),pages:[]};
+    const n=Math.min(doc.numPages,100);let text='',chars=0,tests=[];
+    for(let p=1;p<=n;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();const t=itemsToText(tc.items);chars+=t.replace(/\s/g,'').length;text+=`\n[pagina ${p}]\n`+t;try{tests=tests.concat(parseSchedule(tc.items))}catch(e){console.warn('Rooster lezen mislukt',e)}}
+    if(chars>=120){
+      const head=agendaBlock(tests,'TOETSAGENDA (automatisch en exact uit het rooster in dit bestand gelezen: elke toets staat op zijn eigen datum en tijd. Gebruik deze lijst; lees de tabel "Rooster" hieronder niet zelf opnieuw):');
+      return{text:(head?head+'\n\n[Volledige tekst van het bestand]\n':'')+text.trim(),pages:[],tests,v:PDFV};
+    }
     // Gescand of alleen afbeeldingen: eerste pagina's als beeld doorgeven
     const pages=[];
     for(let p=1;p<=Math.min(doc.numPages,GQ.maxImages||3);p++){
@@ -167,14 +172,14 @@ async function extractPdf(file){
       const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
       await pg.render({canvasContext:cx,viewport:vp,canvas:cv}).promise;pages.push(cv.toDataURL('image/jpeg',.8));
     }
-    return{text:'',pages};
+    return{text:'',pages,tests:[],v:PDFV};
   }finally{try{doc.destroy()}catch{}}
 }
 async function readFiles(list,arr){
   for(const f of list){
     try{
       if(f.type.startsWith('image/'))arr.push({id:uid(),name:f.name,type:'image/jpeg',url:await compress(f)});
-      else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>12e6){toast('PDF is te groot (max 12 MB)');continue}let x=null;try{x=await extractPdf(f)}catch(e){console.warn('PDF lezen mislukt',e)}arr.push({id:uid(),name:f.name,type:'application/pdf',url:await toDataURL(f),text:x?x.text:'',pages:x?x.pages:[]})}
+      else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>12e6){toast('PDF is te groot (max 12 MB)');continue}let x=null;try{x=await extractPdf(f)}catch(e){console.warn('PDF lezen mislukt',e)}arr.push({id:uid(),name:f.name,type:'application/pdf',url:await toDataURL(f),text:x?x.text:'',pages:x?x.pages:[],tests:x?x.tests:[],v:x?x.v:0})}
       else if(f.type==='text/plain'||/\.txt$/i.test(f.name)){if(f.size>2e6){toast('TXT-bestand is te groot (max 2 MB)');continue}const text=await f.text();if(!text.trim()){toast('Dit TXT-bestand is leeg: '+f.name);continue}arr.push({id:uid(),name:f.name,type:'text/plain',url:'data:text/plain;charset=utf-8,'+encodeURIComponent(text)})}
       else toast('Dit bestandstype wordt niet ondersteund: '+f.name);
     }catch{toast('Kon dit bestand niet lezen: '+f.name)}
@@ -200,15 +205,16 @@ $('#attachBtn').onclick=()=>$('#chatFiles').click();
 /* ===== Home ===== */
 $$('[data-mode]').forEach(b=>b.onclick=()=>{$$('[data-mode]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');mode=b.dataset.mode});
 
-async function buildUserMsg({text,files,subject='',first=false,reply=null,chatMode=''}){
-  for(const f of files)await putImg(f.id,{url:f.url,type:f.type,name:f.name,text:f.text,pages:f.pages});
+async function buildUserMsg({text,files,subject='',first=false,reply=null,chatMode='',chat=null}){
+  for(const f of files)await putImg(f.id,{url:f.url,type:f.type,name:f.name,text:f.text,pages:f.pages,tests:f.tests,v:f.v});
   let p='';
   if(first){p+=(subject?`Vak: ${subject}\n`:'')+`Gekozen leermethode: ${mode}. ${DIRECT[mode]}\n`}
   if(reply)p+=`Dit is een reactie op het materiaal "${reply}".\n`;
   if(files.length)p+=`Bijlagen (${files.length}): ${files.map(f=>f.name).join(', ')}. Bekijk ze en gebruik de inhoud.\n`;
   p+=(first?'Opdracht van de gebruiker: ':'')+(text||(first?'(geen extra opdracht, doe wat bij de leermethode past)':''));
   if(!first){
-    if(explicitMaterial(text))p+='\n(De gebruiker vraagt om nieuw leermateriaal: lever dat in het juiste codeblok.)';
+    if(planEditIntent(text,chat))p+=`\n(De gebruiker wil de bestaande planning aanpassen of meldt een wijziging in de toetsen. Het is nu ${fullDate()} om ${nowHm()}. Lever de COMPLETE bijgewerkte planning opnieuw als een sarx-codeblok met kind "plan", met alle resterende dagen. Verwerk precies wat de gebruiker zegt: een toets op de genoemde dag en tijd, daarna geen leermomenten meer voor dat vak, niets in het verleden. Laat al het andere gelijk.)`;
+    else if(explicitMaterial(text,chat))p+='\n(De gebruiker vraagt om nieuw leermateriaal: lever dat in het juiste codeblok.)';
     else if(chatMode==='Overhoren')p+='\n(Reageer als docent op mijn antwoord of vraag, in gewone tekst, en stel daarna de volgende vraag.)';
     else p+='\n(Gewoon chatbericht: antwoord natuurlijk in gewone tekst op wat ik vraag, zonder codeblok en zonder nieuw leermateriaal te maken.)';
   }
@@ -295,7 +301,7 @@ function materialBrief(k){
   const cut=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
   if(k.kind==='flashcards')return k.cards.slice(0,30).map((c,i)=>`${i+1}. ${cut(c.front,70)} = ${cut(c.back,70)}`).join(' | ');
   if(k.kind==='test'||k.kind==='quiz')return k.questions.slice(0,20).map((q,i)=>`${i+1}. ${cut(q.q,110)}${q.open?'':' [antwoord: '+cut(q.options[q.answer],50)+']'}`).join(' | ');
-  if(k.kind==='plan')return planFlat(k).slice(0,60).map(x=>`${x.date} ${x.item.time} ${x.item.subject} ${cut(x.item.what,40)} (${x.item.method})`).join('; ');
+  if(k.kind==='plan')return planFlat(k).slice(0,120).map(x=>`${x.date} ${x.item.time} ${x.item.subject} ${cut(x.item.what,50)} (${x.item.method}, ${x.item.minutes}m)`).join('; ');
   const h=(k.html||'').match(/<h[23][^>]*>.*?<\/h[23]>/gi)||[];return h.map(x=>x.replace(/<[^>]+>/g,'')).slice(0,20).join(' | ');
 }
 function aiHistory(m){
@@ -308,7 +314,7 @@ async function fileParts(f){
   if(f.type==='text/plain'){let t='';try{t=decodeURIComponent(u.slice(u.indexOf(',')+1))}catch{}return t.trim()?[{name:f.name,media_type:'text/plain',text:t}]:null}
   if(f.type==='application/pdf'){
     let x=xCache.get(f.id);
-    if(!x||(!x.text&&!(x.pages&&x.pages.length))){try{const blob=await (await fetch(u)).blob();const r=await extractPdf(blob);x={text:r.text,pages:r.pages};xCache.set(f.id,x);tx('img','readwrite',s=>s.put({url:u,type:f.type,name:f.name,text:r.text,pages:r.pages},f.id)).catch(()=>{})}catch{x=null}}
+    if(!x||x.v!==PDFV||(!x.text&&!(x.pages&&x.pages.length))){try{const blob=await (await fetch(u)).blob();const r=await extractPdf(blob);x={text:r.text,pages:r.pages,tests:r.tests||[],v:PDFV};xCache.set(f.id,x);tx('img','readwrite',s=>s.put({url:u,type:f.type,name:f.name,text:r.text,pages:r.pages,tests:x.tests,v:PDFV},f.id)).catch(()=>{})}catch{if(!x||(!x.text&&!(x.pages&&x.pages.length)))x=null}}
     if(!x||(!x.text&&!(x.pages&&x.pages.length))){const e=new Error('PDF onleesbaar');e.fileFail=true;throw e}
     const parts=[];
     if(x.text)parts.push({name:f.name,media_type:'text/plain',text:x.text});
@@ -317,7 +323,7 @@ async function fileParts(f){
   }
   return [{name:f.name,media_type:'image/jpeg',data:u.split(',')[1],_src:u}];
 }
-async function payloadFor(c,{lite=false}={}){
+async function payloadFor(c,{lite=false,skipAgenda=false}={}){
   let msgs=c.messages.filter(m=>!m.error);
   if(lite&&msgs.length>7)msgs=[msgs[0],...msgs.slice(-5)];
   const out=[];
@@ -334,6 +340,7 @@ async function payloadFor(c,{lite=false}={}){
   for(let i=out.length-1;i>=0;i--){if(!out[i].files)continue;out[i].files=out[i].files.filter(p=>p.data?(imgs++<maxImg):true)}
   let budget=(GQ.maxFileChars||24000)*(lite?.5:1);
   for(let i=out.length-1;i>=0;i--){if(!out[i].files)continue;for(const p of out[i].files){if(!p.text)continue;if(budget<=0){p.text='';continue}if(p.text.length>budget){p.text=p.text.slice(0,budget)+'\n[Rest van dit bestand ingekort]'}budget-=p.text.length}out[i].files=out[i].files.filter(p=>p.data||p.text)}
+  if(c.agenda&&c.agenda.length&&!skipAgenda){const last=[...out].reverse().find(x=>x.role==='user');if(last)last.content+='\n\n'+agendaBlock(c.agenda,'TOETSAGENDA (actueel en leidend: dit zijn de echte toetsdata en tijden, gebruik ze letterlijk. Toetsen van een vak die voorbij zijn, krijgen geen leermomenten meer):')}
   if(CFG.injectInstructions){const first=out.find(x=>x.role==='user');if(first)first.content='[INSTRUCTIES VOOR DE ASSISTENT]\n'+systemPrompt()+'\n[EINDE INSTRUCTIES]\n\n'+first.content}
   return out;
 }
@@ -374,19 +381,72 @@ function explainError(err,hasFiles){
 }
 const isLimitErr=err=>!!err?.rateLimited||[429,402].includes(Number(err?.status))||/(free.?tier|rate.?limit|quota|insufficient.?quota|usage.?limit|daily.?limit|credit.?balance|limit.?reached|too many requests)/i.test(String(err?.message||''));
 // Vraagt de gebruiker echt om (nieuw) leermateriaal? Anders is het gewoon een chatbericht.
-const explicitMaterial=t=>{t=String(t||'');
+const lastPlan=c=>[...(c&&c.messages||[])].reverse().flatMap(m=>[...(m.materials||[])].reverse()).find(k=>k.kind==='plan')||null;
+const WHEN_RE=/\b(vandaag|morgen|overmorgen|vanavond|vanmiddag|vanochtend|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\b|\b\d{1,2}[:.]\d{2}\b|\bom \d{1,2}\b|\b\d{1,2} (jan|feb|mrt|maart|apr|mei|jun|jul|aug|sep|okt|nov|dec)\w*|\b\d{1,2}[-\/]\d{1,2}\b/i;
+// Wil de gebruiker de bestaande planning aanpassen, of meldt hij iets dat de planning verandert (toets verplaatst, ziek, geen tijd)?
+const planEditIntent=(t,c)=>{
+  if(!lastPlan(c))return false;t=String(t||'');
+  if(/\b(pas|aanpassen|aangepast|verander\w*|wijzig\w*|verplaats\w*|verschuif\w*|schuif\w*|herplan\w*|bijwerken|update\w*|corrigeer\w*|nieuwe planning|opnieuw plannen|planning (aan|anders|opnieuw))\b/i.test(t))return true;
+  if((/\b(toets\w*|proefwerk\w*|so|overhoring|tentamen|examen)\b/i.test(t)||mentionedKeys(t).size)&&WHEN_RE.test(t))return true;   // "toets vandaag 14.30" of "Frans vandaag om 14.30"
+  return /\b(ziek|geen tijd|druk|kan niet|lukt niet|gehad|is geweest|is afgelopen|valt uit|vervalt|verplaatst|ingehaald|vakantie|uitje|training|afspraak)\b/i.test(t);
+};
+const explicitMaterial=(t,c)=>{t=String(t||'');
+  if(c&&planEditIntent(t,c))return true;
   return (/(flash\s?cards?|kaartjes|oefentoets|toets|quiz|samenvatting|planning|vragen)/i.test(t)&&/\b(maak|maken|genereer|bouw|schrijf|nog een|nog meer|extra|opnieuw|nieuwe|andere)\b/i.test(t))
     ||/\b(maak|maken)\b.*\b(korter|langer|moeilijker|makkelijker|uitgebreider)\b/i.test(t)};
 function wantsMaterial(c){
   const last=[...c.messages].reverse().find(m=>m.role==='user');if(!last)return false;
-  return (!!last.mode&&last.mode!=='Overhoren')||explicitMaterial(last.text);
+  return (!!last.mode&&last.mode!=='Overhoren')||explicitMaterial(last.text,c);
 }
 const REPAIR='Je vorige antwoord kon niet als SarxAI-leermateriaal worden ingelezen (ongeldige of afgekapte JSON). Herstel het nu. Geef uitsluitend geldige codeblokken met taal sarx, elk afgesloten met ```. Schema\'s: flashcards: {"kind":"flashcards","title":"...","topic":"...","cards":[{"front":"...","back":"..."}]}; oefentoets: {"kind":"test","title":"...","topic":"...","questions":[{"type":"inzicht","q":"...","options":["A","B","C","D"],"answer":0,"explanation":"..."},{"type":"redeneer","q":"open vraag","answer":"modelantwoord","explanation":"..."}]}; quiz: {"kind":"quiz","title":"...","topic":"...","questions":[{"q":"...","options":["A","B","C","D"],"answer":0,"explanation":"..."}]}; planning: {"kind":"plan","title":"...","topic":"...","days":[{"date":"JJJJ-MM-DD","items":[{"time":"16:00","subject":"...","what":"...","method":"Samenvatting","minutes":30,"note":"..."}]}]}. Antwoordindex begint bij 0. Behoud de inhoud, verbeter alleen het formaat en houd uitleg en notities kort zodat het antwoord niet wordt afgekapt. Geen tekst buiten de codeblokken.';
+/* ----- Toetsagenda: uit een PDF (op positie gelezen) of uit een foto (apart, gericht uitgelezen) ----- */
+async function pdfTestsOf(c){
+  let found=null;
+  for(const m of c.messages){if(m.role!=='user')continue;
+    for(const f of m.files||[]){if(f.type!=='application/pdf')continue;
+      try{await fileParts(f)}catch{}
+      const x=xCache.get(f.id);if(x&&x.tests&&x.tests.length)found={tests:x.tests,msg:m.id};
+    }}
+  return found;
+}
+const AGENDA_SYS='Je leest een toetsrooster of toetsoverzicht van een school uit een foto. Antwoord uitsluitend met JSON zonder codeblok: {"tests":[{"date":"JJJJ-MM-DD","start":"UU:MM","end":"UU:MM","subject":"Vak voluit","stof":"toetsstof of leeg"}]}. Lees een rooster in tabelvorm kolom voor kolom: elke kolom is een dag met de datum in de kop, elke rij is een tijdvak en de afkorting in een cel is het vak dat op die datum en dat tijdstip getoetst wordt. Een cel met een eigen tijd (bijvoorbeeld (9.40-10.55)) gebruikt die tijd. Zet nooit toetsen uit verschillende kolommen op dezelfde datum. Afkortingen: Ne/Ned Nederlands, En/Eng Engels, Fr/Fra Frans, Du/Dui Duits, Wi Wiskunde, Bio Biologie, Na Natuurkunde, Sk Scheikunde, Gs Geschiedenis, Ak Aardrijkskunde, Rek Rekenen, Ec Economie. Het jaar staat meestal in de titel. Verzin niets: weet je iets niet, laat het veld leeg.';
+async function prepareAgenda(c,signal){
+  const fromPdf=await pdfTestsOf(c);
+  if(fromPdf){if(c.agendaSrc!==fromPdf.msg){c.agenda=fromPdf.tests.map(t=>({...t}));c.agendaSrc=fromPdf.msg}return}
+  const imgMsg=[...c.messages].reverse().find(m=>m.role==='user'&&(m.files||[]).some(f=>f.type.startsWith('image/')));
+  if(!imgMsg||c.agendaSrc===imgMsg.id||!wantsMaterial(c))return;
+  c.agendaSrc=imgMsg.id;   // maar één poging per bericht
+  try{
+    const files=[];for(const f of imgMsg.files.filter(f=>f.type.startsWith('image/')).slice(0,GQ.maxImages||3)){const ps=await fileParts(f);if(ps)ps.forEach(p=>{delete p._src;files.push(p)})}
+    if(!files.length)return;
+    const raw=await callAI([{role:'user',content:`Lees het toetsrooster in deze afbeelding(en). Vandaag is ${todayIso()}.`,files}],signal,{system:AGENDA_SYS,temperature:.1,maxTokens:3000});
+    const parsed=lenientJson(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
+    const tests=(Array.isArray(parsed.tests)?parsed.tests:[]).map(t=>({date:isoDate(t.date),start:planTime(t.start,''),end:planTime(t.end,''),subject:subjName(t.subject),stof:String(t.stof||'').slice(0,200),hulp:''})).filter(t=>t.date&&t.start&&t.subject&&!isNaN(planAt(t.date,t.start)));
+    const sameDay=tests.length>=4&&new Set(tests.map(t=>t.date)).size===1;   // typische leesfout: alles op één datum
+    if(tests.length&&!sameDay)c.agenda=tests.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);
+  }catch(e){console.warn('Rooster uit afbeelding lezen mislukt',e)}
+}
+// Controleert een nieuwe planning met harde regels en neemt voortgang, Kit en reminders van de vorige planning over
+function finishPlan(k,c,lastU){
+  const follow=!!lastU&&!lastU.mode;   // vervolgbericht: de AI vertrekt vanuit de bestaande, al gecontroleerde planning
+  const named=(follow||WHEN_RE.test(lastU&&lastU.text||''))?mentionedKeys(lastU&&lastU.text):new Set();
+  const trust=follow&&!named.size?'all':named;
+  const r=sanitizePlan(k,{agenda:c.agenda||[],trust});
+  if(r.plan)k.days=r.plan.days;
+  c.agenda=r.agenda;
+  const prev=lastPlan(c);
+  if(prev){
+    const ctx=kitCtx(prev),old=(ctx?ctx.k.done:prev.done)||{};
+    k.done={};planFlat(k).forEach(x=>{if(old[x.key])k.done[x.key]=1});
+    if(ctx){ctx.k.days=k.days;ctx.k.done=k.done;ctx.k.title=k.title;k.uid=ctx.k.uid||prev.uid}   // opgeslagen planning wordt bijgewerkt, reminders volgen mee
+  }
+}
 async function ask(c){
   c.pending=true;if(current===c)renderChat();
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),150000);
   let hasFiles=false;
   try{
+    await prepareAgenda(c,ctl.signal);
     let msgs=await payloadFor(c);
     hasFiles=msgs.some(m=>m.files&&m.files.length);
     let raw;
@@ -413,6 +473,7 @@ async function ask(c){
     // Samenvatting zonder HTML-blok: gebruik de tekst als (Markdown-)samenvatting.
     if(c.mode==='Samenvatting'&&wantsMaterial(c)&&!materials.some(x=>x.kind==='summary')&&p.text.trim().length>200)materials.unshift({kind:'summary',title:'Samenvatting',topic:'',content:p.text.trim()});
     materials.forEach(k=>{k.uid=uid()});
+    { const lastU=[...c.messages].reverse().find(m=>m.role==='user'); materials.forEach(k=>{if(k.kind==='plan')finishPlan(k,c,lastU)}) }
     // Zichtbare tekst: bij materiaal alleen de vaste, nette introzin (de code blijft verborgen).
     let text=materials.length?materials.map(m=>introLine(m,c.name)).join('\n\n'):p.text;
     let isErr=false;
@@ -446,7 +507,7 @@ async function sendChat(){
   const cmd=text.toLowerCase();
   if(runCommand(cmd))return;
   c.messages=c.messages.filter(m=>!m.error);
-  c.messages.push(await buildUserMsg({text,files:chatFiles,reply:replyTo,chatMode:c.mode}));
+  c.messages.push(await buildUserMsg({text,files:chatFiles,reply:replyTo,chatMode:c.mode,chat:c}));
   chatFiles=[];renderAttach($('#chatAttach'),chatFiles);replyTo=null;$('#replyPreview').classList.add('hidden');
   $('#chatInput').value='';$('#chatInput').style.height='';
   c.updated=Date.now();save();ask(c);
@@ -569,29 +630,15 @@ function reminderLabel(r){
   if(t.kitId){const k=s.kits.find(x=>x.id===t.kitId);return k?`${METHOD[k.kind]||'Kit'} ${k.title}`:r.name}
   return 'Set '+s.name;
 }
-// Meldingen: staat de app open, dan komt er bovenin een popup (zoals een WhatsApp-melding). Is de app dicht, dan komt er een systeemmelding.
-const seenMsgs=new Map();
-function seenRecently(key){const n=Date.now();for(const[k,t]of seenMsgs)if(n-t>90000)seenMsgs.delete(k);if(seenMsgs.has(key))return true;seenMsgs.set(key,n);return false}
-const noteOpts=(msg,tag)=>({body:msg,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag,renotify:true,requireInteraction:true,silent:false,vibrate:[250,120,250,120,250],timestamp:Date.now(),data:{url:'./'}});
-async function systemNotify(title,msg,tag){
-  if(!('Notification'in window)||Notification.permission!=='granted')return false;
-  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,noteOpts(msg,tag));return true}}catch{}
-  try{new Notification(title,{body:msg,icon:'icons/icon-192.png',tag});return true}catch{}
-  return false;
-}
-function popupOnce(title,msg,o={}){
-  if(seenRecently(title+'|'+msg))return;
-  popup({icon:'bellon',...o,title,msg});
-}
+// Elke melding is een echte systeemmelding (zoals WhatsApp). Alleen als meldingen niet zijn toegestaan, komt er een popup in de app.
 async function notify(msg,o={}){
-  const title=o.title||'SarxAI',tag=o.tag||('sarx-'+Date.now());
-  if(document.visibilityState==='visible'){popupOnce(title,msg,o);return}   // app open: popup bovenin
-  if(pushActive)return;                                                      // app dicht: de server stuurt de systeemmelding
-  if(await systemNotify(title,msg,tag))return;
-  popup({icon:'bellon',...o,title,msg});                                     // geen toestemming: popup zodra de app opent
+  const title=o.title||'SarxAI';
+  if('Notification'in window&&Notification.permission==='granted'){
+    try{const reg=await navigator.serviceWorker?.getRegistration();if(reg&&reg.showNotification){await reg.showNotification(title,{body:msg,icon:'icons/icon-192.png',badge:'icons/badge-96.png',tag:o.tag||('sarx-'+Date.now()),vibrate:[120,70,120]});return}}catch{}
+    try{new Notification(title,{body:msg,icon:'icons/icon-192.png'});return}catch{}
+  }
+  popup({title,msg,icon:'bellon',...o});
 }
-// De service worker stuurt een bericht als er een pushmelding binnenkomt terwijl de app open is
-if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='push')popupOnce(d.title||'SarxAI',d.body||'',{tag:d.tag})});
 async function enableNotifications(){
   if(!('Notification'in window)){toast('Dit toestel ondersteunt geen meldingen');return false}
   try{if(Notification.permission==='default')await Notification.requestPermission()}catch{}
@@ -710,7 +757,7 @@ function planTick(){
     for(const x of planFlat(kit)){
       if(x.at<=now&&now-x.at<4*36e5&&!r.fired[x.key]){
         r.fired[x.key]=1;changed=true;
-        if(!(kit.done&&kit.done[x.key]))notify(planMsg(x),{title:'Planning: '+kit.title,tag:'plan-'+x.key});
+        if(!pushActive&&!(kit.done&&kit.done[x.key]))notify(planMsg(x),{title:'Planning: '+kit.title,tag:'plan-'+x.key});
       }
     }
   }
@@ -725,7 +772,7 @@ function schedule(r){
     const x=reminders.find(y=>y.id===r.id);if(!x||!x.enabled)return;
     const msg=reminderMsg(x);
     if(msg===null){reminders=reminders.filter(y=>y.id!==x.id);save();return}   // Set/Kit bestaat niet meer
-    notify(msg,{tag:'rem-'+x.id});
+    if(!pushActive)notify(msg,{tag:'rem-'+x.id});
     schedule(x);
   },ms)};
   if(r.kind==='time'){
@@ -737,57 +784,15 @@ function targetName(t){
   if(t.kitId){const k=s.kits.find(x=>x.id===t.kitId);return k?`${METHOD[k.kind]||'Kit'} ${k.title}`:''}
   return 'Set '+s.name;
 }
-/* ===== Tijd kiezen met scrollwielen: uren 00-23 links, minuten 00-59 rechts (draaien rond) ===== */
-const TP_ITEM=44,TP_COPIES=7,tpPad=n=>String(n).padStart(2,'0');
-(function(){const st=document.createElement('style');st.textContent=`
-.time-row{display:flex;align-items:center;gap:8px;margin:10px 0}
-.tp{position:relative;flex:1;height:220px;display:flex;justify-content:center;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.tp-band{position:absolute;left:10px;right:10px;top:88px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);pointer-events:none}
-.tp-col{position:relative;z-index:1;width:96px;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
-.tp-col::-webkit-scrollbar{display:none}
-.tp-i{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:22px;font-variant-numeric:tabular-nums;color:var(--muted);user-select:none;-webkit-user-select:none;cursor:pointer}
-.tp-i.sel{color:var(--text);font-weight:700}
-.tp-sep{position:relative;z-index:1;font-size:26px;font-weight:700;color:var(--text);padding-bottom:3px}
-`;document.head.append(st)})();
-function timeRow(t,removable){
-  const ok=/^\d{2}:\d{2}$/.test(t||'');const [h,m]=(ok?t:'18:00').split(':').map(Number);
-  return `<div class="time-row"><div class="tp" data-h="${h}" data-m="${m}"><div class="tp-band"></div><div class="tp-col" data-k="h" aria-label="Uur"></div><span class="tp-sep">:</span><div class="tp-col" data-k="m" aria-label="Minuten"></div></div><input class="reminder-time" type="hidden" value="${tpPad(h)}:${tpPad(m)}">${removable?`<button class="icon-btn remove-time" type="button" aria-label="Verwijder tijd">${I('x')}</button>`:''}</div>`;
-}
-function initWheels(root){
-  $$('.tp',root).forEach(tp=>{
-    $$('.tp-col',tp).forEach(col=>{
-      const k=col.dataset.k,len=k==='h'?24:60;
-      if(!col.dataset.built){
-        col.dataset.built='1';
-        let html='';for(let c=0;c<TP_COPIES;c++)for(let v=0;v<len;v++)html+=`<div class="tp-i">${tpPad(v)}</div>`;
-        col.innerHTML=html;
-        let t=0,sel=-1;
-        const mark=()=>{const i=Math.max(0,Math.min(col.children.length-1,Math.round(col.scrollTop/TP_ITEM)));if(i===sel)return;if(col.children[sel])col.children[sel].classList.remove('sel');sel=i;col.children[i].classList.add('sel')};
-        const commit=()=>{
-          const idx=Math.round(col.scrollTop/TP_ITEM),v=((idx%len)+len)%len;
-          if(idx<len||idx>=(TP_COPIES-1)*len){col.style.scrollSnapType='none';col.scrollTop=(3*len+v)*TP_ITEM;requestAnimationFrame(()=>{col.style.scrollSnapType='';mark()})}
-          tp.dataset[k]=v;
-          const inp=tp.parentElement&&$('.reminder-time',tp.parentElement);
-          if(inp)inp.value=tpPad(tp.dataset.h)+':'+tpPad(tp.dataset.m);
-        };
-        col.addEventListener('scroll',()=>{mark();clearTimeout(t);t=setTimeout(commit,120)},{passive:true});
-        col.addEventListener('click',e=>{const el=e.target.closest('.tp-i');if(el)col.scrollTo({top:[...col.children].indexOf(el)*TP_ITEM,behavior:'smooth'})});
-        col._mark=mark;
-      }
-      col.scrollTop=(3*len+(+tp.dataset[k]||0))*TP_ITEM;
-      col._mark&&col._mark();
-    });
-  });
-}
 function openReminder(r,newTarget){
   const target=r?.target||newTarget||null;
   let kind=r?.kind||'time';const oldTimes=reminderTimes(r||{time:'18:00'});
-  const rows=oldTimes.map((t,i)=>timeRow(t,i>0)).join('');
+  const rows=oldTimes.map((t,i)=>`<div class="row time-row" style="margin:8px 0;gap:8px"><input class="field reminder-time" type="text" inputmode="numeric" maxlength="5" placeholder="UU:MM" aria-label="Tijd ${i+1}" value="${esc(t)}">${i?`<button class="icon-btn remove-time" type="button" aria-label="Verwijder tijd">${I('x')}</button>`:''}</div>`).join('');
   const nameField=target?`<p class="muted" style="margin-bottom:6px">Voor: <b>${esc(targetName(target)||r?.name||'')}</b></p>`:`<label class="lbl" style="margin-top:0" for="rname">Naam</label><input id="rname" class="field" value="${esc(r?.name||'')}" placeholder="Bijvoorbeeld: Biologie oefenen">`;
-  modal(`<h3>${r?'Reminder bewerken':'Nieuwe reminder'}</h3>${nameField}<label class="lbl">Methode</label><div class="seg"><button id="kTime">Vaste tijd per dag</button><button id="kInt">Elke zoveel tijd</button></div><div id="timeF" style="margin-top:12px"><div id="timeFields">${rows}</div><button class="btn btn-ghost btn-sm" type="button" id="extraTime">Extra tijd</button><p class="muted small" style="margin-top:7px">Scroll links de uren (00-23) en rechts de minuten (00-59).</p></div><div id="intF" class="hidden row" style="margin-top:12px"><input id="rh" class="field" type="number" min="0" max="24" placeholder="Uur" value="${r?.hours||0}"><input id="rm" class="field" type="number" min="0" max="59" placeholder="Min" value="${r?.minutes||30}"><input id="rs" class="field" type="number" min="0" max="59" placeholder="Sec" value="${r?.seconds||0}"></div><button class="btn btn-primary btn-lg" id="rSave" style="margin-top:18px">Opslaan</button>`,()=>{
-    const setKind=k=>{kind=k;$('#timeF').classList.toggle('hidden',k!=='time');$('#intF').classList.toggle('hidden',k!=='interval');$('#kTime').classList.toggle('on',k==='time');$('#kInt').classList.toggle('on',k==='interval');if(k==='time')initWheels($('#timeFields'))};
+  modal(`<h3>${r?'Reminder bewerken':'Nieuwe reminder'}</h3>${nameField}<label class="lbl">Methode</label><div class="seg"><button id="kTime">Vaste tijd per dag</button><button id="kInt">Elke zoveel tijd</button></div><div id="timeF" style="margin-top:12px"><div id="timeFields">${rows}</div><button class="btn btn-ghost btn-sm" type="button" id="extraTime">Extra tijd</button><p class="muted small" style="margin-top:7px">Vul een tijd in als UU:MM (00:00 t/m 23:59).</p></div><div id="intF" class="hidden row" style="margin-top:12px"><input id="rh" class="field" type="number" min="0" max="24" placeholder="Uur" value="${r?.hours||0}"><input id="rm" class="field" type="number" min="0" max="59" placeholder="Min" value="${r?.minutes||30}"><input id="rs" class="field" type="number" min="0" max="59" placeholder="Sec" value="${r?.seconds||0}"></div><button class="btn btn-primary btn-lg" id="rSave" style="margin-top:18px">Opslaan</button>`,()=>{
+    const setKind=k=>{kind=k;$('#timeF').classList.toggle('hidden',k!=='time');$('#intF').classList.toggle('hidden',k!=='interval');$('#kTime').classList.toggle('on',k==='time');$('#kInt').classList.toggle('on',k==='interval')};
     $('#kTime').onclick=()=>setKind('time');$('#kInt').onclick=()=>setKind('interval');setKind(kind);
-    $('#extraTime').onclick=()=>{$('#timeFields').insertAdjacentHTML('beforeend',timeRow('12:00',true));initWheels($('#timeFields'))};
+    $('#extraTime').onclick=()=>$('#timeFields').insertAdjacentHTML('beforeend',`<div class="row time-row" style="margin:8px 0;gap:8px"><input class="field reminder-time" type="text" inputmode="numeric" maxlength="5" placeholder="UU:MM" aria-label="Extra tijd" value=""><button class="icon-btn remove-time" type="button" aria-label="Verwijder tijd">${I('x')}</button></div>`);
     $('#timeFields').onclick=e=>{const b=e.target.closest('.remove-time');if(b)b.closest('.time-row').remove()};
     $('#rSave').onclick=()=>{
       const entered=$$('.reminder-time').map(x=>x.value.trim());const valid=entered.length>0&&entered.every(t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t));

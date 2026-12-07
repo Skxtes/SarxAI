@@ -187,6 +187,120 @@ function normPlan(o,kind,title,topic){
   const days=Object.keys(byDate).sort().map(date=>({date,items:byDate[date].sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0)}));
   return days.length?{kind,title,topic,days,done:{}}:null;
 }
+/* --- Toetsagenda (v5): rooster uit een PDF op POSITIE lezen, plus controle op de planning --- */
+const nowHm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const MAANDEN_LANG=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const MON_ABBR={jan:0,feb:1,mrt:2,maa:2,mar:2,apr:3,mei:4,jun:5,jul:6,aug:7,sep:8,okt:9,oct:9,nov:10,dec:11};
+const SUBJ_FULL={ned:'Nederlands',eng:'Engels',fra:'Frans',dui:'Duits',wi:'Wiskunde',bio:'Biologie',na:'Natuurkunde',sk:'Scheikunde',gs:'Geschiedenis',ak:'Aardrijkskunde',rek:'Rekenen',ec:'Economie',ml:'Maatschappijleer'};
+const SUBJ_ALIAS={ne:'ned',nl:'ned',ned:'ned',nederlands:'ned',en:'eng',eng:'eng',engels:'eng',fr:'fra',fra:'fra',frans:'fra',du:'dui',dui:'dui',dts:'dui',duits:'dui',wi:'wi',wis:'wi',wiskunde:'wi',bio:'bio',biologie:'bio',na:'na',nat:'na',nask:'na',natuurkunde:'na',sk:'sk',scheikunde:'sk',gs:'gs',ges:'gs',geschiedenis:'gs',ak:'ak',aardrijkskunde:'ak',rek:'rek',rekenen:'rek',rekentoets:'rek',ec:'ec',econ:'ec',economie:'ec',ml:'ml',maatschappijleer:'ml'};
+const plain=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+// "Biologie SO H2", "Bio" en "bio" zijn allemaal hetzelfde vak
+const subjKey=s=>{const w=plain(s).split(/[^a-z]+/).filter(Boolean);for(const x of w)if(SUBJ_ALIAS[x])return SUBJ_ALIAS[x];return w[0]||''};
+const subjName=s=>SUBJ_FULL[subjKey(s)]||String(s||'').trim();
+// Vakken die de gebruiker in een bericht noemt (alleen duidelijke namen, geen "en" of "na")
+function mentionedKeys(text){const set=new Set();plain(text).split(/[^a-z]+/).forEach(w=>{if(w.length>=3&&SUBJ_ALIAS[w])set.add(SUBJ_ALIAS[w])});return set}
+const dateNl=date=>{const d=planAt(date,'12:00');return DAGEN[d.getDay()]+' '+d.getDate()+' '+MAANDEN_LANG[d.getMonth()]+' '+d.getFullYear()};
+function agendaBlock(tests,head){
+  if(!tests||!tests.length)return '';
+  return head+'\n'+tests.map(t=>`- ${dateNl(t.date)} (${t.date}), ${t.start}${t.end?'-'+t.end:''}: ${t.subject}${t.stof?' | toetsstof: '+t.stof:''}${t.hulp?' | hulpmiddel: '+t.hulp:''}`).join('\n');
+}
+/* items = pdf.js tekstblokken met positie. Zoekt de kop met datums (do/vrij/ma... + 14-jan), de tijdvakken links
+   en de vakken in de cellen, en koppelt elke cel aan de juiste kolom (= datum) en rij (= tijdstip). */
+function parseSchedule(items){
+  const cells=items.filter(i=>i.str&&i.str.trim()).map(i=>({x:i.transform[4],y:i.transform[5],w:i.width||0,s:i.str.trim()}));
+  if(cells.length<8)return[];
+  const dateRe=/^(\d{1,2})\s*[-\/.]\s*([A-Za-z]{3,9}|\d{1,2})\.?$/;
+  const toDate=c=>{const m=dateRe.exec(c.s);if(!m)return null;const d=+m[1];const mo=/^\d+$/.test(m[2])?+m[2]-1:MON_ABBR[m[2].toLowerCase().slice(0,3)];return(mo>=0&&mo<=11&&d>=1&&d<=31)?{d,mo}:null};
+  const dated=cells.filter(toDate).sort((a,b)=>b.y-a.y);
+  let dateRow=null;
+  for(const c of dated){const same=dated.filter(o=>Math.abs(o.y-c.y)<=3);if(same.length>=3){dateRow=same.sort((a,b)=>a.x-b.x);break}}
+  if(!dateRow)return[];
+  const dateY=dateRow[0].y,centers=dateRow.map(c=>c.x+c.w/2),half=(centers[1]-centers[0])/2;
+  const bounds=centers.map((c,i)=>[i?(centers[i-1]+c)/2:c-half,i<centers.length-1?(c+centers[i+1])/2:c+half]);
+  const firstLeft=bounds[0][0];
+  const stop=cells.filter(c=>c.y<dateY-3&&/^(lokaal|leerstof|toetsstof)/i.test(c.s)).sort((a,b)=>b.y-a.y)[0];
+  const stopY=stop?stop.y+4:dateY-150;
+  const below=cells.filter(c=>c.y<dateY-3&&c.y>stopY);
+  const tm=(h,m)=>String(+h).padStart(2,'0')+':'+m;
+  // tijdvakken (links van de kolommen)
+  const slots=[];
+  for(const c of below.filter(c=>c.x+c.w/2<firstLeft+1).sort((a,b)=>b.y-a.y)){const s=slots[slots.length-1];if(s&&Math.abs(s.y-c.y)<=3)s.c.push(c);else slots.push({y:c.y,c:[c]})}
+  const slotList=slots.map(s=>{const t=s.c.sort((a,b)=>a.x-b.x).map(c=>c.s).join(' ');const m=/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/.exec(t);return m?{y:s.y,start:tm(m[1],m[2]),end:tm(m[3],m[4])}:null}).filter(Boolean);
+  if(!slotList.length)return[];
+  // cellen aan kolom en tijdvak koppelen
+  const grid={};
+  for(const c of below.filter(c=>c.x+c.w/2>=firstLeft+1)){
+    const cx=c.x+c.w/2,col=bounds.findIndex(b=>cx>=b[0]&&cx<b[1]);if(col<0)continue;
+    let si=0,best=1e9;slotList.forEach((s,i)=>{const dd=Math.abs(s.y-c.y);if(dd<best){best=dd;si=i}});
+    (grid[col+':'+si]=grid[col+':'+si]||[]).push(c);
+  }
+  const ym=cells.map(c=>/\b(20\d\d)\b/.exec(c.s)).find(Boolean),year=ym?+ym[1]:new Date().getFullYear();
+  const out=[];
+  Object.keys(grid).forEach(key=>{
+    const[col,si]=key.split(':').map(Number),dt=toDate(dateRow[col]),slot=slotList[si];
+    let t=grid[key].sort((a,b)=>b.y-a.y||a.x-b.x).map(c=>c.s).join(' '),start=slot.start,end=slot.end;
+    const ov=/\(?\s*(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})\s*\)?/.exec(t);   // cel met eigen tijd, bijv. (9.40 -10.55)
+    if(ov){start=tm(ov[1],ov[2]);end=tm(ov[3],ov[4]);t=t.replace(ov[0],' ')}
+    t.split(/[\s,\/&+]+/).map(x=>x.replace(/[^A-Za-zÀ-ÿ]/g,'')).filter(x=>x.length>=2).forEach(ab=>out.push({date:year+'-'+String(dt.mo+1).padStart(2,'0')+'-'+String(dt.d).padStart(2,'0'),start,end,subject:subjName(ab),stof:'',hulp:''}));
+  });
+  // toetsstof en hulpmiddel uit de tabel "vak | toetsstof | hulpmiddel"
+  const hS=cells.find(c=>/^toetsstof$/i.test(c.s)),hH=cells.find(c=>/^hulpmiddel$/i.test(c.s));
+  if(hS&&hH){
+    const labs=cells.filter(c=>c.x<hS.x-3&&c.y<hS.y-3&&/^[A-Za-z]{2,4}\.?$/.test(c.s)&&SUBJ_ALIAS[plain(c.s).replace('.','')]).sort((a,b)=>b.y-a.y);
+    labs.forEach((l,i)=>{
+      const nextY=labs[i+1]?labs[i+1].y+3:-1e9,rowCells=cells.filter(c=>c.y<=l.y+3&&c.y>nextY&&c.y<hS.y-3);
+      const join=arr=>arr.sort((a,b)=>b.y-a.y||a.x-b.x).map(c=>c.s).join(' ').replace(/\s+/g,' ').trim();
+      const stof=join(rowCells.filter(c=>c.x>=hS.x-3&&c.x<hH.x-3)),hulp=join(rowCells.filter(c=>c.x>=hH.x-3));
+      const key=SUBJ_ALIAS[plain(l.s).replace('.','')];
+      out.forEach(t=>{if(subjKey(t.subject)===key){t.stof=stof.slice(0,200);t.hulp=hulp.slice(0,60)}});
+    });
+  }
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:a.start>b.start?1:0);
+}
+/* Controleert een planning van de AI met harde regels, zodat het ook klopt als de AI zich vergist:
+   1. toetsen staan op hun echte datum en tijd (agenda), tenzij de gebruiker dat vak zelf net aanpaste
+   2. niets in het verleden
+   3. niets meer voor een vak vanaf het begin van zijn toets
+   Geeft ook de bijgewerkte agenda terug. */
+function sanitizePlan(plan,{now=new Date(),agenda=[],trust=new Set()}={}){
+  if(!plan||!plan.days)return{plan,agenda};
+  let items=[];plan.days.forEach(d=>d.items.forEach(it=>items.push({...it,date:d.date})));
+  const at=x=>planAt(x.date,x.time),trusted=k=>trust==='all'||(trust instanceof Set&&trust.has(k));
+  const agendaBy={};agenda.forEach(t=>{const k=subjKey(t.subject);if(k)(agendaBy[k]=agendaBy[k]||[]).push(t)});
+  const planExams={};items.filter(x=>x.method==='Toets').forEach(x=>{const k=subjKey(x.subject);if(k)(planExams[k]=planExams[k]||[]).push(x)});
+  const newAgenda=agenda.map(t=>({...t}));
+  const examAt={};
+  // 1. toetsen
+  for(const k of new Set([...Object.keys(agendaBy),...Object.keys(planExams)])){
+    const pe=(planExams[k]||[]).sort((a,b)=>at(a)-at(b)),ag=(agendaBy[k]||[]).slice().sort((a,b)=>planAt(a.date,a.start)-planAt(b.date,b.start));
+    if(ag.length&&!(trusted(k)&&pe.length)){
+      // agenda is leidend: alle Toets-momenten van dit vak vervangen door die uit de agenda
+      const oldWhat=(pe[0]&&pe[0].what)||'';
+      items=items.filter(x=>!(x.method==='Toets'&&subjKey(x.subject)===k));
+      ag.forEach((t,i)=>{
+        const minutes=(()=>{const a=planAt(t.date,t.start),b=t.end?planAt(t.date,t.end):null;return b&&b>a?Math.round((b-a)/6e4):60})();
+        items.push({date:t.date,time:t.start,subject:t.subject,what:(i===0&&oldWhat)||(t.stof||'Toets').slice(0,120),method:'Toets',minutes:Math.min(240,Math.max(5,minutes)),note:''});
+      });
+      examAt[k]=planAt(ag[0].date,ag[0].start);
+    }else if(pe.length){
+      // gebruiker paste dit vak aan (of vak stond nog niet in de agenda): de planning is leidend en wordt de nieuwe agenda
+      examAt[k]=at(pe[0]);
+      for(let i=newAgenda.length-1;i>=0;i--)if(subjKey(newAgenda[i].subject)===k)newAgenda.splice(i,1);
+      pe.forEach(x=>newAgenda.push({date:x.date,start:x.time,end:'',subject:subjName(x.subject),stof:(ag[0]&&ag[0].stof)||'',hulp:(ag[0]&&ag[0].hulp)||''}));
+    }
+  }
+  newAgenda.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start<b.start?-1:1);
+  // 2 en 3: verleden en alles na het begin van de toets van dat vak
+  const kept=items.filter(x=>{
+    if(at(x)<now)return false;
+    if(x.method==='Toets')return true;
+    const k=subjKey(x.subject);return !(k&&examAt[k]&&at(x)>=examAt[k]);
+  });
+  if(!kept.length)return{plan,agenda:newAgenda};
+  const by={};kept.forEach(x=>{const{date,...it}=x;(by[date]=by[date]||[]).push(it)});
+  const days=Object.keys(by).sort().map(date=>({date,items:by[date].sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0)}));
+  return{plan:{...plan,days},agenda:newAgenda};
+}
 /* Haalt zoveel mogelijk uit JSON met kleine foutjes (komma's, afgekapt antwoord). */
 function lenientJson(src){
   const s=String(src||'').trim();
